@@ -1,4 +1,4 @@
-navigator.serviceWorker?.register('sw.js').catch(console.error);
+navigator.serviceWorker?.register('sw.js', { updateViaCache: 'none' }).catch(console.error);
 // The several-core headers only apply once the service worker is in charge, so the first visit reloads itself once.
 if (navigator.serviceWorker && !self.crossOriginIsolated && !sessionStorage.getItem('again')) navigator.serviceWorker.ready.then(async () => {
   if (!navigator.serviceWorker.controller) await new Promise(r => navigator.serviceWorker.addEventListener('controllerchange', r, { once: true }));

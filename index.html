@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8">
+<title>Dulcet</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0e3a4f">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Literata:opsz,wght@7..72,400;7..72,650&family=Young+Serif&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a1c26);--ink:light-dark(#0d2a38,#e6f1f5);--soft:light-dark(#4d6b79,#9dbac7);--deep:light-dark(#0e3a4f,#0f3446);--rule:light-dark(#d5e4ea,#1f4152);--coral:#ff6242;--on:#2b0d05;--mark:light-dark(#ffd3c2,#ffb79d);
+--sky1:light-dark(#6fc3e2,#0b2a3c);--sky2:light-dark(#dff1f6,#2b5a70);--sun:light-dark(#ffc2a1,#ffdcc4);--cloud:light-dark(#ffffff99,#ffffff1f);--h1:light-dark(#a9d3de,#1d4a5e);--h2:light-dark(#5f9fb3,#143d50);--h3:light-dark(#0e3a4f,#0a1c26)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;min-height:44px;border:0;border-radius:14px;background:none}
+h1,h2{font-family:"Young Serif",Georgia,serif;font-weight:400;margin:0}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+svg{fill:currentColor;display:block}button svg{width:24px;height:24px}[hidden]{display:none!important}
+.beak{transform-origin:154px 60px;transform:rotate(calc(-9deg + var(--open,0)*26deg))}
+#note{background:var(--mark);color:#2b0d05;padding:12px 18px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<div id="note" role="alert" hidden></div>
+
+<style>
+#home{flex:1;overflow-y:auto}
+.hero{position:relative;height:clamp(270px,44dvh,440px);overflow:hidden;background:linear-gradient(var(--sky1),var(--sky2) 80%)}
+.hero>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.under{position:relative;margin-top:-1px}
+.hero h1{position:absolute;left:max(22px,calc(50vw - 340px));top:clamp(22px,5dvh,48px);font-size:clamp(50px,14vw,84px);line-height:1;color:light-dark(#0d2a38,#fff)}
+.hero p{position:absolute;left:max(24px,calc(50vw - 338px));top:calc(clamp(22px,5dvh,48px) + clamp(54px,15vw,92px));margin:0;font-size:17px;font-weight:600;color:light-dark(#0d2a38,#e6f1f5)}
+.under{background:var(--h3);color:#fff}
+.under>div{max-width:716px;margin:auto;padding:4px 18px 26px}
+.now-card{display:flex;align-items:center;gap:16px;background:#ffffff17;border-radius:22px;padding:14px 14px 14px 18px}
+.now-card>div{flex:1}.now-card small{color:#b9d6e1;font-size:14px;display:block}
+#ctitle{font:400 20px/1.2 "Young Serif",Georgia,serif;text-align:left;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:0;padding:0;border-radius:4px;margin:2px 0 8px;overflow-wrap:anywhere}
+.track{height:5px;border-radius:3px;background:#ffffff2e;overflow:hidden}.track i{display:block;height:100%;background:var(--coral);border-radius:3px}
+.big{flex:none;width:64px;height:64px;border-radius:50%;background:var(--coral);color:var(--on);display:grid;place-items:center}.big svg{width:32px;height:32px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.acts button{min-height:58px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px;border-radius:18px}
+#openfile{background:#fff;color:#0e3a4f}#openpaste{background:#ffffff17}
+.shelf{max-width:716px;margin:auto;padding:28px 18px 48px}.shelf h2{font-size:26px;margin-bottom:8px}#empty{color:var(--soft);margin:0}
+#list{list-style:none;margin:0;padding:0}#list li{display:flex;align-items:center;border-bottom:1px solid var(--rule)}
+#list .doc{flex:1;display:flex;gap:16px;align-items:center;text-align:left;padding:14px 0}
+#list .doc>span:last-child{flex:1}
+.cover{flex:none;width:52px;height:68px;border-radius:5px 9px 9px 5px;position:relative;overflow:hidden;color:#fff;font:400 28px/68px "Young Serif",Georgia,serif;text-align:center;box-shadow:0 5px 12px -5px #0008}
+.cover::before{content:"";position:absolute;inset:0 auto 0 0;width:6px;background:#0003}.cover::after{content:"";position:absolute;width:60px;height:60px;border-radius:50%;right:-26px;bottom:-26px;background:#fff3}
+#list b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.35;overflow-wrap:anywhere}#list small{color:var(--soft);font-size:14px}
+#list .del{flex:none;width:48px;display:grid;place-items:center;color:var(--soft)}#list .del svg{width:20px;height:20px}
+</style>
+<section id="home">
+ <div class="hero"><svg viewBox="0 0 400 340" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+  <circle cx="262" cy="212" r="96" fill="var(--sun)"/>
+  <g fill="var(--cloud)"><path d="M20 168a16 16 0 0 1 28-10a20 20 0 0 1 36 4a13 13 0 0 1 14 16H20Z"/><path d="M330 92a12 12 0 0 1 21-7a15 15 0 0 1 27 3a10 10 0 0 1 10 12h-58Z"/></g>
+  <path d="M-2400 262H-400C-200 210-60 280 60 236S250 214 340 240S600 270 800 220H2800V340H-2400Z" fill="var(--h1)"/>
+  <path d="M-2400 290H-400C-160 250 0 310 120 272S330 262 420 286S640 300 800 262H2800V340H-2400Z" fill="var(--h2)"/>
+  <path d="M-2400 322H-400C-100 306 120 322 240 312S600 318 800 308H2800V341H-2400Z" fill="var(--h3)"/>
+  <g transform="translate(160 130)"><defs><clipPath id="rb"><path d="M40 128C38 92 62 66 90 50C104 26 144 24 156 50C164 68 161 84 159 96C161 132 134 160 100 160C68 160 44 150 40 128Z"/></clipPath></defs>
+<g stroke="#4a3026" stroke-width="4.5" stroke-linecap="round" fill="none"><path d="M94 156L92 184M92 184l12 1M92 184l-9 2M114 155L114 184M114 184l12 1M114 184l-9 2"/></g>
+<path d="M50 118L4 146L12 162L66 148Z" fill="#5b3d30"/><path d="M50 128L8 154L12 162L66 148Z" fill="#472e25"/>
+<g clip-path="url(#rb)"><path d="M30 20H170V170H30Z" fill="#86604a"/><ellipse cx="116" cy="152" rx="66" ry="40" fill="#fff3e6"/><path d="M70 170C100 176 150 160 164 120V180H70Z" fill="#ecd3c2"/><path d="M121 52C122 36 146 32 166 42V112C150 134 116 128 108 106C102 88 118 74 121 52Z" fill="#ff5b38"/><path d="M108 106C116 128 150 134 166 112V92C152 114 126 118 108 106Z" fill="#e2431f"/><path d="M60 78C74 60 88 54 98 44C108 30 128 26 142 32" stroke="#a87c62" stroke-width="7" fill="none" stroke-linecap="round"/></g>
+<path d="M48 108C62 82 98 86 106 106C112 130 84 150 40 142C56 136 46 122 48 108Z" fill="#5f4032"/><path d="M58 122C74 126 90 122 98 112M54 133C70 138 86 134 95 126" stroke="#8d6650" stroke-width="4" fill="none" stroke-linecap="round"/>
+<path class="beak" d="M154 58L176 66L152 69Z" fill="#33221c"/><path d="M155 44L184 53L155 60Z" fill="#4a3329"/>
+<circle cx="137" cy="51" r="7.5" fill="#1b1210"/><circle cx="139.500" cy="48.500" r="2.400" fill="#fff"/></g></svg>
+  <h1>Dulcet</h1><p id="greet">Good day</p></div>
+ <div class="under"><div>
+  <div class="now-card"><div><small id="cwhat">Carry on with</small><button id="ctitle"></button><div class="track"><i id="cbar"></i></div></div><button id="cplay" class="big" aria-label="Play"><svg viewBox="0 0 24 24"><path class="pi" d="M7 4l13 8-13 8z"/></svg></button></div>
+  <div class="acts"><button id="openfile"><svg viewBox="0 0 24 24"><path d="M6 2h8l5 5v15H6zM13 3.500V8h4.500z" fill-rule="evenodd"/></svg>Open a PDF</button><button id="openpaste"><svg viewBox="0 0 24 24"><path d="M9 2h6v2h4v18H5V4h4zM8 10v2h8v-2zM8 14v2h8v-2z" fill-rule="evenodd"/></svg>Paste a page</button></div>
+ </div></div>
+ <div class="shelf"><h2>Your shelf</h2><p id="empty">Whatever you open is kept here, with your place saved.</p><ul id="list"></ul></div>
+</section>
+<input type="file" id="file" accept=".pdf,.html,.htm,.txt,application/pdf,text/html,text/plain" hidden>
+
+<style>
+#read{flex:1;display:flex;flex-direction:column;min-height:0}
+.top{flex:none;position:relative;height:104px;overflow:hidden;background:linear-gradient(var(--sky1),var(--sky2))}
+.top>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.top button{position:absolute;top:12px;left:max(12px,calc(50vw - 372px));height:44px;padding:0 16px 0 10px;display:flex;align-items:center;gap:4px;font-weight:700;background:light-dark(#ffffffb3,#0a1c26b3);border-radius:22px}
+main{flex:1;overflow-y:auto;padding:26px max(20px,calc(50vw - 330px)) 40vh;overscroll-behavior:contain}
+#title{font-size:clamp(28px,7vw,40px);line-height:1.12;margin:0 0 8px;overflow-wrap:anywhere}
+#info{color:var(--soft);margin:0 0 24px}
+#text{font:18.500px/1.72 Literata,Georgia,serif;overflow-wrap:anywhere}
+#text h2{font-size:22px;line-height:1.3;margin:1.5em 0 .4em}#text p{margin:0 0 1em}#text .off{opacity:.45}
+#text span{cursor:pointer;border-radius:5px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+#text .now{background:var(--mark);color:#1f0d07;box-shadow:0 0 0 3px var(--mark)}
+</style>
+<section id="read" hidden>
+ <div class="top"><svg viewBox="0 0 400 104" preserveAspectRatio="xMaxYMax meet" aria-hidden="true"><circle cx="318" cy="62" r="46" fill="var(--sun)"/><path d="M-1400 84C-900 60-300 96 60 78S300 70 400 82V105H-1400Z" fill="var(--h1)"/><path d="M-1400 98C-600 86-100 102 160 94S340 92 400 95V105H-1400Z" fill="var(--h2)"/><g transform="translate(272 8) scale(.48)"><defs><clipPath id="rb2"><path d="M40 128C38 92 62 66 90 50C104 26 144 24 156 50C164 68 161 84 159 96C161 132 134 160 100 160C68 160 44 150 40 128Z"/></clipPath></defs>
+<g stroke="#4a3026" stroke-width="4.5" stroke-linecap="round" fill="none"><path d="M94 156L92 184M92 184l12 1M92 184l-9 2M114 155L114 184M114 184l12 1M114 184l-9 2"/></g>
+<path d="M50 118L4 146L12 162L66 148Z" fill="#5b3d30"/><path d="M50 128L8 154L12 162L66 148Z" fill="#472e25"/>
+<g clip-path="url(#rb2)"><path d="M30 20H170V170H30Z" fill="#86604a"/><ellipse cx="116" cy="152" rx="66" ry="40" fill="#fff3e6"/><path d="M70 170C100 176 150 160 164 120V180H70Z" fill="#ecd3c2"/><path d="M121 52C122 36 146 32 166 42V112C150 134 116 128 108 106C102 88 118 74 121 52Z" fill="#ff5b38"/><path d="M108 106C116 128 150 134 166 112V92C152 114 126 118 108 106Z" fill="#e2431f"/><path d="M60 78C74 60 88 54 98 44C108 30 128 26 142 32" stroke="#a87c62" stroke-width="7" fill="none" stroke-linecap="round"/></g>
+<path d="M48 108C62 82 98 86 106 106C112 130 84 150 40 142C56 136 46 122 48 108Z" fill="#5f4032"/><path d="M58 122C74 126 90 122 98 112M54 133C70 138 86 134 95 126" stroke="#8d6650" stroke-width="4" fill="none" stroke-linecap="round"/>
+<path class="beak" d="M154 58L176 66L152 69Z" fill="#33221c"/><path d="M155 44L184 53L155 60Z" fill="#4a3329"/>
+<circle cx="137" cy="51" r="7.5" fill="#1b1210"/><circle cx="139.500" cy="48.500" r="2.400" fill="#fff"/></g></svg>
+ <button id="openlib"><svg viewBox="0 0 24 24"><path d="M15.500 4L17 5.500 10.500 12l6.500 6.500-1.500 1.500-8-8z"/></svg>Shelf</button></div>
+ <main id="main"><h2 id="title"></h2><p id="info"></p><div id="text"></div></main>
+<style>
+footer{flex:none;background:var(--deep);color:#fff;border-radius:26px 26px 0 0;margin-top:-26px;position:relative;padding:16px max(18px,calc(50vw - 340px)) calc(12px + env(safe-area-inset-bottom,0px));display:grid;gap:6px;box-shadow:0 -10px 30px -12px #0a1c2666}
+input[type=range]{appearance:none;width:100%;height:36px;margin:0;background:none;cursor:pointer}
+.wave{position:relative;height:44px}.wave #seek{position:absolute;inset:0;height:44px;opacity:0}
+.wave:focus-within{outline:3px solid var(--coral);outline-offset:3px;border-radius:6px}
+#bars{position:absolute;inset:0;background:linear-gradient(90deg,var(--coral) var(--f,0%),#ffffff59 var(--f,0%));-webkit-mask-size:100% 100%;mask-size:100% 100%}
+.times{display:flex;justify-content:space-between;font-size:14px;color:#b9d6e1;font-variant-numeric:tabular-nums}
+.keys{display:flex;justify-content:space-between;align-items:center;max-width:460px;width:100%;margin:auto}
+.keys button{flex:0 1 48px;height:48px;display:grid;place-items:center;padding:0}
+.keys #play{flex:none;width:72px;height:72px;border-radius:50%;background:var(--coral);color:var(--on)}#play svg{width:36px;height:36px}
+.dial{display:grid;grid-template-columns:44px 1fr 44px 62px;align-items:center;gap:6px;max-width:460px;width:100%;margin:auto}
+.dial button{font-size:26px;line-height:1}
+#speed::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,#fff var(--s,20%),#ffffff33 var(--s,20%))}
+#speed::-moz-range-track{height:8px;border-radius:4px;background:linear-gradient(90deg,#fff var(--s,20%),#ffffff33 var(--s,20%))}
+#speed::-webkit-slider-thumb{appearance:none;width:24px;height:24px;margin-top:-8px;border-radius:50%;background:#fff}
+#speed::-moz-range-thumb{width:24px;height:24px;border:0;border-radius:50%;background:#fff}
+#rate{font-weight:700;font-size:16px;text-align:center;font-variant-numeric:tabular-nums;background:#ffffff1f;border-radius:16px;padding:4px 0}
+</style>
+<footer>
+ <div class="wave"><div id="bars"></div><input type="range" id="seek" min="0" max="0" value="0" aria-label="Position in document"></div>
+ <div class="times"><span id="where"></span><span id="status" role="status"></span><span id="left"></span></div>
+ <div class="keys">
+  <button id="pback" aria-label="Previous paragraph"><svg viewBox="0 0 24 24"><path d="M5 5h2v14H5zM13 5v14l-6-7zM20 5v14l-6-7z"/></svg></button>
+  <button id="back" aria-label="Previous sentence"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM19 5v14L9 12z"/></svg></button>
+  <button id="play" aria-label="Play"><svg viewBox="0 0 24 24"><path class="pi" d="M7 4l13 8-13 8z"/></svg></button>
+  <button id="fwd" aria-label="Next sentence"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM5 5v14l10-7z"/></svg></button>
+  <button id="pfwd" aria-label="Next paragraph"><svg viewBox="0 0 24 24"><path d="M17 5h2v14h-2zM11 5v14l6-7zM4 5v14l6-7z"/></svg></button>
+  <button id="openset" aria-label="Voice and reading settings"><svg viewBox="0 0 24 24"><path d="M4 6h9v2H4zM17 6h3v2h-3zM14 4h2v6h-2zM4 16h3v2H4zM11 16h9v2h-9zM8 14h2v6H8z"/></svg></button>
+ </div>
+ <div class="dial"><button id="slower" aria-label="Slower">−</button><input type="range" id="speed" min="0.5" max="3" step="0.05" value="1" aria-label="Reading speed"><button id="faster" aria-label="Faster">+</button><output id="rate">1×</output></div>
+</footer>
+</section>
+
+<style>
+dialog{width:min(560px,calc(100vw - 24px));max-height:86dvh;overflow:auto;border:0;border-radius:26px;padding:24px;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#0a1c26b3}dialog h2{font-size:27px;line-height:1.1;margin:0 0 12px}dialog p{margin:0 0 12px}
+.row{display:flex;gap:10px;justify-content:flex-end;margin-top:14px}.row button{padding:0 22px;font-weight:700;border-radius:22px;background:var(--rule)}.row .pri{background:var(--coral);color:var(--on)}
+textarea{width:100%;height:32vh;border:2px solid var(--rule);border-radius:16px;padding:14px;background:none;resize:vertical}
+fieldset{border:0;padding:0;margin:0 0 16px}legend{font-weight:700;padding:0;margin-bottom:4px}
+label{display:flex;gap:12px;align-items:center;min-height:44px}label input{width:22px;height:22px;accent-color:var(--coral);flex:none}
+</style>
+<dialog id="dpaste"><h2>Paste a web page</h2>
+ <p>In your browser, open the page, select all, copy, then paste here. Menus and link lists are left out.</p>
+ <textarea id="paste" aria-label="Page text"></textarea><p id="pastemsg" role="alert"></p>
+ <div class="row"><button data-close>Cancel</button><button class="pri" id="usepaste">Read this</button></div></dialog>
+<dialog id="dset"><h2>Voice and reading</h2>
+ <fieldset><legend>Voice</legend><label><input type="radio" name="voice" id="v-alan" value="alan">Alan, standard British</label><label><input type="radio" name="voice" id="v-northern" value="northern">Northern English</label></fieldset>
+ <fieldset><legend>Leave out</legend><label><input type="checkbox" id="cites">Citation numbers, such as [12]</label><label><input type="checkbox" id="refs">The reference list</label></fieldset>
+ <p>Each voice is a one-off download of about 32 MB, plus 11 MB the first time. Your documents stay on this device.</p>
+ <div class="row"><button data-close class="pri">Done</button></div></dialog>
+<script type="module" src="app.js"></script><script type="module" src="install.js"></script>
+</body></html>

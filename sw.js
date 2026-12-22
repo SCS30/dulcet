@@ -1,0 +1,16 @@
+// Keeps the app working offline and receives files sent from Android's Share menu.
+const C = 'dulcet-1', SHELL = ['./', 'app.js', 'install.js', 'extract.js', 'voice-engine.js', 'voice-worker.js', 'lib/ort.js', 'lib/ort-glue.js', 'lib/phonemizer.js', 'lib/pdf.js', 'lib/pdf.worker.js', 'voices/alan.json', 'voices/northern.json', 'icon-192.png', 'manifest.webmanifest'];
+oninstall = e => { skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(SHELL))); };
+onactivate = e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('dulcet-') && k !== C && k !== 'dulcet-shared').map(k => caches.delete(k)))).then(() => clients.claim()));
+onfetch = e => {
+  const u = new URL(e.request.url);
+  if (e.request.method === 'POST' && u.pathname.endsWith('/share')) return e.respondWith((async () => {
+    const f = await e.request.formData(), c = await caches.open('dulcet-shared'), file = f.get('file');
+    if (file?.size) await c.put('file', new Response(file, { headers: { 'x-name': encodeURIComponent(file.name), 'content-type': file.type } }));
+    else await c.put('text', new Response([f.get('text'), f.get('url')].filter(Boolean).join('\n')));
+    return Response.redirect('./', 303);
+  })());
+  if (e.request.method !== 'GET' || /\.(bin|wasm)$/.test(u.pathname) || !(u.origin === location.origin || /fonts\.(googleapis|gstatic)\.com$/.test(u.host))) return;
+  // Newest copy when online, saved copy when not.
+  e.respondWith(fetch(e.request).then(r => { if (r.ok) { const k = r.clone(); caches.open(C).then(c => c.put(e.request, k)); } return r; }).catch(() => caches.match(e.request, { ignoreSearch: true }).then(r => r || Response.error())));
+};

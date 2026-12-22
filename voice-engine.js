@@ -1,9 +1,9 @@
 // Turns a sentence into speech on the device: text -> phonemes (eSpeak) -> audio (Piper voice model).
 import * as ort from './lib/ort.js';
-import { phonemize } from './lib/phonemizer.js';
+import * as natural from './natural-voice.js';
 
-const SIZE = { 'lib/ort.wasm': 11210254, 'voices/alan.bin': 31975025, 'voices/northern.bin': 31975025 };
-let session, cfg, current, wasm;
+const SIZE = { 'lib/ort.wasm': 11210254, 'voices/alan.bin': 31975025, 'voices/northern.bin': 31975025, ...natural.FILES };
+let session, cfg, current, wasm, phonemize, ready;
 
 const idb = () => new Promise((ok, no) => {
   const r = indexedDB.open('wireless-voices', 1);
@@ -37,20 +37,27 @@ async function load(path, tick) {
 
 export async function setVoice(name, progress = () => {}) {
   if (current === name) return;
-  const paths = wasm ? [`voices/${name}.bin`] : ['lib/ort.wasm', `voices/${name}.bin`];
-  const got = {}, total = paths.reduce((a, p) => a + SIZE[p], 0);
-  const tick = p => n => { got[p] = n; progress(Object.values(got).reduce((a, b) => a + b, 0) / total); };
-  const files = await Promise.all(paths.map(p => load(p, tick(p))));
+  const nat = natural.NATURAL.includes(name);
+  const need = nat ? (ready ? [] : Object.keys(natural.FILES)) : [`voices/${name}.bin`], paths = wasm ? need : ['lib/ort.wasm', ...need];
+  const got = {}, total = paths.reduce((a, p) => a + SIZE[p], 0) || 1, files = {};
+  await Promise.all(paths.map(async p => { files[p] = await load(p, n => { got[p] = n; progress(Object.values(got).reduce((a, b) => a + b, 0) / total); }); }));
   if (!wasm) {
-    wasm = files[0];
+    wasm = files['lib/ort.wasm']; delete files['lib/ort.wasm'];
     ort.env.wasm.wasmPaths = { mjs: new URL('lib/ort-glue.js', import.meta.url).href };
     ort.env.wasm.wasmBinary = wasm.buffer;
-    ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency || 1) : 1;
+    // Several cores where the page is allowed them; the big cores of a phone are usually four or fewer.
+    ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) >> (navigator.hardwareConcurrency > 4 ? 1 : 0))) : 1;
   }
-  const c = await (await fetch(new URL(`voices/${name}.json`, import.meta.url))).json();
-  const s = await ort.InferenceSession.create(files.at(-1), { executionProviders: ['wasm'] });
-  session?.release?.();
-  session = s; cfg = c; current = name;
+  const at = p => fetch(new URL(p, import.meta.url));
+  if (nat) {
+    if (!ready) { await natural.init(ort, files, await (await at('natural/tokens.json')).json()); ready = true; }
+    await natural.speaker(await (await at(`natural/${name}.bin`)).arrayBuffer());
+  } else {
+    phonemize ||= (await import('./lib/phonemizer.js')).phonemize;
+    const c = await (await at(`voices/${name}.json`)).json(), s = await ort.InferenceSession.create(files[need[0]], { executionProviders: ['wasm'] });
+    session?.release?.(); session = s; cfg = c;
+  }
+  current = name;
 }
 
 async function toIds(text) {
@@ -79,6 +86,7 @@ function wav(pcm, rate, gap) {
 }
 
 export async function speak(text, gap) {
+  if (natural.NATURAL.includes(current)) return /[\p{L}\p{N}]/u.test(text) ? wav(await natural.say(text), 24000, gap) : wav(new Float32Array(0), 24000, 0.1);
   const ids = await toIds(text);
   if (ids.length < 6) return wav(new Float32Array(0), cfg.rate, 0.1);
   const r = await session.run({

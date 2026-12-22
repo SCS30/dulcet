@@ -1,4 +1,9 @@
 navigator.serviceWorker?.register('sw.js').catch(console.error);
+// The several-core headers only apply once the service worker is in charge, so the first visit reloads itself once.
+if (navigator.serviceWorker && !self.crossOriginIsolated && !sessionStorage.getItem('again')) navigator.serviceWorker.ready.then(async () => {
+  if (!navigator.serviceWorker.controller) await new Promise(r => navigator.serviceWorker.addEventListener('controllerchange', r, { once: true }));
+  if (document.getElementById('play').getAttribute('aria-label') === 'Play' && !document.querySelector('dialog[open]')) { sessionStorage.setItem('again', 1); location.reload(); }
+});
 navigator.storage?.persist?.();
 const c = await caches.open('dulcet-shared'), f = await c.match('file'), t = await c.match('text');
 if (f) {

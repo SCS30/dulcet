@@ -4,9 +4,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0e3a4f">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Literata:opsz,wght@7..72,400;7..72,650&family=Young+Serif&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0a1c26);--ink:light-dark(#0d2a38,#e6f1f5);--soft:light-dark(#4d6b79,#9dbac7);--deep:light-dark(#0e3a4f,#0f3446);--rule:light-dark(#d5e4ea,#1f4152);--coral:#ff6242;--on:#2b0d05;--mark:light-dark(#ffd3c2,#ffb79d);
+@font-face{font-family:Figtree;src:url(fonts/figtree.woff2) format("woff2");font-weight:300 900;font-display:swap}
+@font-face{font-family:"Young Serif";src:url(fonts/young-serif.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Literata;src:url(fonts/literata-greek.woff2) format("woff2");font-weight:200 900;font-display:swap;unicode-range:U+0370-03FF}
+@font-face{font-family:Literata;src:url(fonts/literata-ext.woff2) format("woff2");font-weight:200 900;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1EFF,U+2C60-2C7F}
+@font-face{font-family:Literata;src:url(fonts/literata.woff2) format("woff2");font-weight:200 900;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122,U+2212}
+.drift{animation:drift 90s ease-in-out infinite alternate}@keyframes drift{from{transform:translateX(-14px)}to{transform:translateX(26px)}}
+.twinkle{animation:twinkle 5s ease-in-out infinite}@keyframes twinkle{50%{opacity:.15}}
+.raining{animation:fall .9s linear infinite}.snowing{animation:fall 11s linear infinite}@keyframes fall{to{transform:translateY(var(--fall))}}
+:root{--onsky:light-dark(#0d2a38,#fff);color-scheme:light dark;--bg:light-dark(#fff,#0a1c26);--ink:light-dark(#0d2a38,#e6f1f5);--soft:light-dark(#4d6b79,#9dbac7);--deep:light-dark(#0e3a4f,#0f3446);--rule:light-dark(#d5e4ea,#1f4152);--coral:#ff6242;--on:#2b0d05;--mark:light-dark(#ffd3c2,#ffb79d);
 --sky1:light-dark(#6fc3e2,#0b2a3c);--sky2:light-dark(#dff1f6,#2b5a70);--sun:light-dark(#ffc2a1,#ffdcc4);--cloud:light-dark(#ffffff99,#ffffff1f);--h1:light-dark(#a9d3de,#1d4a5e);--h2:light-dark(#5f9fb3,#143d50);--h3:light-dark(#0e3a4f,#0a1c26)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -27,8 +34,9 @@ svg{fill:currentColor;display:block}button svg{width:24px;height:24px}[hidden]{d
 .hero{position:relative;height:clamp(270px,44dvh,440px);overflow:hidden;background:linear-gradient(var(--sky1),var(--sky2) 80%)}
 .hero>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .under{position:relative;margin-top:-1px}
-.hero h1{position:absolute;left:max(22px,calc(50vw - 340px));top:clamp(22px,5dvh,48px);font-size:clamp(50px,14vw,84px);line-height:1;color:light-dark(#0d2a38,#fff)}
-.hero p{position:absolute;left:max(24px,calc(50vw - 338px));top:calc(clamp(22px,5dvh,48px) + clamp(54px,15vw,92px));margin:0;font-size:17px;font-weight:600;color:light-dark(#0d2a38,#e6f1f5)}
+.hero h1{position:absolute;left:max(22px,calc(50vw - 340px));top:clamp(22px,5dvh,48px);font-size:clamp(50px,14vw,84px);line-height:1;color:var(--onsky)}
+.hero p{position:absolute;left:max(24px,calc(50vw - 338px));top:calc(clamp(22px,5dvh,48px) + clamp(54px,15vw,92px));margin:0;font-size:17px;font-weight:600;color:var(--onsky)}
+#askweather{min-height:44px;padding:0;color:inherit;text-decoration:underline;text-underline-offset:4px;font-weight:600;display:block}
 .under{background:var(--h3);color:#fff}
 .under>div{max-width:716px;margin:auto;padding:4px 18px 26px}
 .now-card{display:flex;align-items:center;gap:16px;background:#ffffff17;border-radius:22px;padding:14px 14px 14px 18px}
@@ -50,8 +58,7 @@ svg{fill:currentColor;display:block}button svg{width:24px;height:24px}[hidden]{d
 </style>
 <section id="home">
  <div class="hero"><svg viewBox="0 0 400 340" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
-  <circle cx="262" cy="212" r="96" fill="var(--sun)"/>
-  <g fill="var(--cloud)"><path d="M20 168a16 16 0 0 1 28-10a20 20 0 0 1 36 4a13 13 0 0 1 14 16H20Z"/><path d="M330 92a12 12 0 0 1 21-7a15 15 0 0 1 27 3a10 10 0 0 1 10 12h-58Z"/></g>
+  <g class="air" data-w="400" data-h="340"></g>
   <path d="M-2400 262H-400C-200 210-60 280 60 236S250 214 340 240S600 270 800 220H2800V340H-2400Z" fill="var(--h1)"/>
   <path d="M-2400 290H-400C-160 250 0 310 120 272S330 262 420 286S640 300 800 262H2800V340H-2400Z" fill="var(--h2)"/>
   <path d="M-2400 322H-400C-100 306 120 322 240 312S600 318 800 308H2800V341H-2400Z" fill="var(--h3)"/>
@@ -61,8 +68,8 @@ svg{fill:currentColor;display:block}button svg{width:24px;height:24px}[hidden]{d
 <g clip-path="url(#rb)"><path d="M30 20H170V170H30Z" fill="#86604a"/><ellipse cx="116" cy="152" rx="66" ry="40" fill="#fff3e6"/><path d="M70 170C100 176 150 160 164 120V180H70Z" fill="#ecd3c2"/><path d="M121 52C122 36 146 32 166 42V112C150 134 116 128 108 106C102 88 118 74 121 52Z" fill="#ff5b38"/><path d="M108 106C116 128 150 134 166 112V92C152 114 126 118 108 106Z" fill="#e2431f"/><path d="M60 78C74 60 88 54 98 44C108 30 128 26 142 32" stroke="#a87c62" stroke-width="7" fill="none" stroke-linecap="round"/></g>
 <path d="M48 108C62 82 98 86 106 106C112 130 84 150 40 142C56 136 46 122 48 108Z" fill="#5f4032"/><path d="M58 122C74 126 90 122 98 112M54 133C70 138 86 134 95 126" stroke="#8d6650" stroke-width="4" fill="none" stroke-linecap="round"/>
 <path class="beak" d="M154 58L176 66L152 69Z" fill="#33221c"/><path d="M155 44L184 53L155 60Z" fill="#4a3329"/>
-<circle cx="137" cy="51" r="7.5" fill="#1b1210"/><circle cx="139.500" cy="48.500" r="2.400" fill="#fff"/></g></svg>
-  <h1>Dulcet</h1><p id="greet">Good day</p></div>
+<circle cx="137" cy="51" r="7.5" fill="#1b1210"/><circle cx="139.500" cy="48.500" r="2.400" fill="#fff"/></g><g class="fall"></g></svg>
+  <h1>Dulcet</h1><p><span id="greet">Good day</span><button id="askweather">Show my weather</button></p></div>
  <div class="under"><div>
   <div class="now-card"><div><small id="cwhat">Carry on with</small><button id="ctitle"></button><div class="track"><i id="cbar"></i></div></div><button id="cplay" class="big" aria-label="Play"><svg viewBox="0 0 24 24"><path class="pi" d="M7 4l13 8-13 8z"/></svg></button></div>
   <div class="acts"><button id="openfile"><svg viewBox="0 0 24 24"><path d="M6 2h8l5 5v15H6zM13 3.500V8h4.500z" fill-rule="evenodd"/></svg>Open a PDF</button><button id="openpaste"><svg viewBox="0 0 24 24"><path d="M9 2h6v2h4v18H5V4h4zM8 10v2h8v-2zM8 14v2h8v-2z" fill-rule="evenodd"/></svg>Paste a page</button></div>
@@ -85,13 +92,13 @@ main{flex:1;overflow-y:auto;padding:26px max(20px,calc(50vw - 330px)) 40vh;overs
 #text .now{background:var(--mark);color:#1f0d07;box-shadow:0 0 0 3px var(--mark)}
 </style>
 <section id="read" hidden>
- <div class="top"><svg viewBox="0 0 400 104" preserveAspectRatio="xMaxYMax meet" aria-hidden="true"><circle cx="318" cy="62" r="46" fill="var(--sun)"/><path d="M-1400 84C-900 60-300 96 60 78S300 70 400 82V105H-1400Z" fill="var(--h1)"/><path d="M-1400 98C-600 86-100 102 160 94S340 92 400 95V105H-1400Z" fill="var(--h2)"/><g transform="translate(272 8) scale(.48)"><defs><clipPath id="rb2"><path d="M40 128C38 92 62 66 90 50C104 26 144 24 156 50C164 68 161 84 159 96C161 132 134 160 100 160C68 160 44 150 40 128Z"/></clipPath></defs>
+ <div class="top"><svg viewBox="0 0 400 104" preserveAspectRatio="xMaxYMax meet" aria-hidden="true"><g class="air" data-w="400" data-h="104"></g><path d="M-1400 84C-900 60-300 96 60 78S300 70 400 82V105H-1400Z" fill="var(--h1)"/><path d="M-1400 98C-600 86-100 102 160 94S340 92 400 95V105H-1400Z" fill="var(--h2)"/><g transform="translate(272 8) scale(.48)"><defs><clipPath id="rb2"><path d="M40 128C38 92 62 66 90 50C104 26 144 24 156 50C164 68 161 84 159 96C161 132 134 160 100 160C68 160 44 150 40 128Z"/></clipPath></defs>
 <g stroke="#4a3026" stroke-width="4.5" stroke-linecap="round" fill="none"><path d="M94 156L92 184M92 184l12 1M92 184l-9 2M114 155L114 184M114 184l12 1M114 184l-9 2"/></g>
 <path d="M50 118L4 146L12 162L66 148Z" fill="#5b3d30"/><path d="M50 128L8 154L12 162L66 148Z" fill="#472e25"/>
 <g clip-path="url(#rb2)"><path d="M30 20H170V170H30Z" fill="#86604a"/><ellipse cx="116" cy="152" rx="66" ry="40" fill="#fff3e6"/><path d="M70 170C100 176 150 160 164 120V180H70Z" fill="#ecd3c2"/><path d="M121 52C122 36 146 32 166 42V112C150 134 116 128 108 106C102 88 118 74 121 52Z" fill="#ff5b38"/><path d="M108 106C116 128 150 134 166 112V92C152 114 126 118 108 106Z" fill="#e2431f"/><path d="M60 78C74 60 88 54 98 44C108 30 128 26 142 32" stroke="#a87c62" stroke-width="7" fill="none" stroke-linecap="round"/></g>
 <path d="M48 108C62 82 98 86 106 106C112 130 84 150 40 142C56 136 46 122 48 108Z" fill="#5f4032"/><path d="M58 122C74 126 90 122 98 112M54 133C70 138 86 134 95 126" stroke="#8d6650" stroke-width="4" fill="none" stroke-linecap="round"/>
 <path class="beak" d="M154 58L176 66L152 69Z" fill="#33221c"/><path d="M155 44L184 53L155 60Z" fill="#4a3329"/>
-<circle cx="137" cy="51" r="7.5" fill="#1b1210"/><circle cx="139.500" cy="48.500" r="2.400" fill="#fff"/></g></svg>
+<circle cx="137" cy="51" r="7.5" fill="#1b1210"/><circle cx="139.500" cy="48.500" r="2.400" fill="#fff"/></g><g class="fall"></g></svg>
  <button id="openlib"><svg viewBox="0 0 24 24"><path d="M15.500 4L17 5.500 10.500 12l6.500 6.500-1.500 1.500-8-8z"/></svg>Shelf</button></div>
  <main id="main"><h2 id="title"></h2><p id="info"></p><div id="text"></div></main>
 <style>
@@ -129,7 +136,7 @@ input[type=range]{appearance:none;width:100%;height:36px;margin:0;background:non
 
 <style>
 dialog{width:min(560px,calc(100vw - 24px));max-height:86dvh;overflow:auto;border:0;border-radius:26px;padding:24px;background:var(--bg);color:var(--ink)}
-dialog::backdrop{background:#0a1c26b3}dialog h2{font-size:27px;line-height:1.1;margin:0 0 12px}dialog p{margin:0 0 12px}
+dialog::backdrop{background:#0a1c26b3}dialog h2{font-size:27px;line-height:1.1;margin:0 0 12px}dialog p{margin:0 0 12px}dialog a{color:inherit}
 .row{display:flex;gap:10px;justify-content:flex-end;margin-top:14px}.row button{padding:0 22px;font-weight:700;border-radius:22px;background:var(--rule)}.row .pri{background:var(--coral);color:var(--on)}
 textarea{width:100%;height:32vh;border:2px solid var(--rule);border-radius:16px;padding:14px;background:none;resize:vertical}
 fieldset{border:0;padding:0;margin:0 0 16px}legend{font-weight:700;padding:0;margin-bottom:4px}
@@ -140,9 +147,11 @@ label{display:flex;gap:12px;align-items:center;min-height:44px}label input{width
  <textarea id="paste" aria-label="Page text"></textarea><p id="pastemsg" role="alert"></p>
  <div class="row"><button data-close>Cancel</button><button class="pri" id="usepaste">Read this</button></div></dialog>
 <dialog id="dset"><h2>Voice and reading</h2>
- <fieldset><legend>Voice</legend><label><input type="radio" name="voice" id="v-alan" value="alan">Alan, standard British</label><label><input type="radio" name="voice" id="v-northern" value="northern">Northern English</label></fieldset>
+ <fieldset><legend>Voice</legend><label><input type="radio" name="voice" id="v-daniel" value="daniel"><span><b>Daniel</b>, warm, natural</span></label><label><input type="radio" name="voice" id="v-lewis" value="lewis"><span><b>Lewis</b>, deeper, natural</span></label><label><input type="radio" name="voice" id="v-george" value="george"><span><b>George</b>, lighter, natural</span></label><label><input type="radio" name="voice" id="v-alan" value="alan"><span><b>Alan</b>, quicker to prepare, more robotic</span></label><label><input type="radio" name="voice" id="v-northern" value="northern"><span><b>Northern English</b>, quicker to prepare, more robotic</span></label></fieldset>
+ <fieldset><legend>Sky</legend><label><input type="checkbox" id="wx">Match my local weather</label><p id="wxmsg">The sun and moon already follow the clock. For weather, your rough location (to about 10 km) goes to Open-Meteo, a free forecast service.</p></fieldset>
  <fieldset><legend>Leave out</legend><label><input type="checkbox" id="cites">Citation numbers, such as [12]</label><label><input type="checkbox" id="refs">The reference list</label></fieldset>
- <p>Each voice is a one-off download of about 32 MB, plus 11 MB the first time. Your documents stay on this device.</p>
+ <p>The natural voices share one download of about 120 MB; the other two are about 40 MB each. Your documents stay on this device.</p>
+ <p><a href="https://github.com/SCS30/dulcet#credits">Voice credits</a></p>
  <div class="row"><button data-close class="pri">Done</button></div></dialog>
-<script type="module" src="app.js"></script><script type="module" src="install.js"></script>
+<script type="module" src="sky.js"></script><script type="module" src="app.js"></script><script type="module" src="install.js"></script>
 </body></html>

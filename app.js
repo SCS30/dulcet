@@ -1,9 +1,11 @@
+import { useWeather, weatherOn } from './sky.js';
 import { fromPdf, fromHtml, fromText, sentences, speakable } from './extract.js';
 const $ = id => document.getElementById(id);
 
 // ---- remembered settings and library (this device only) ----
-let set = { rate: 1, voice: 'alan', cites: true, refs: true, last: null };
+let set = { rate: 1, voice: 'daniel', cites: true, refs: true, last: null };
 try { Object.assign(set, JSON.parse(localStorage.getItem('wireless') || '{}')); } catch { }
+if (!set.natural) { set.voice = 'daniel'; set.natural = true; } // everyone moves to the natural voice once
 const saveSet = () => { try { localStorage.setItem('wireless', JSON.stringify(set)); } catch { } };
 const mem = new Map(); let dbp;
 const db = () => dbp ||= new Promise((ok, no) => { const r = indexedDB.open('wireless-library', 1); r.onupgradeneeded = () => r.result.createObjectStore('docs', { keyPath: 'id' }); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
@@ -132,28 +134,35 @@ function sing() {
 // ---- playing: speech is made a few sentences ahead of the one being heard ----
 const audio = new Audio(); audio.preload = 'auto'; audio.preservesPitch = true;
 const HUSH = 'data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0YQIAAAAAAA==';
+const ahead = () => playing ? 30 : 3; // sentences kept ready
+let pace = 0, need = 1, told = false;
 let clips = new Map(), epoch = 0, making = false, sounding = -1, lock;
-function clearAudio() { epoch++; clips.forEach(c => URL.revokeObjectURL(c.url)); clips.clear(); sounding = -1; }
+function clearAudio() { epoch++; need = 1; clips.forEach(c => URL.revokeObjectURL(c.url)); clips.clear(); sounding = -1; }
 const after = i => { do i++; while (skip(i)); return i; };
 async function make() {
   if (making) return; making = true;
   try {
     for (; ;) {
-      const e = epoch; await voice(); if (e !== epoch) continue;
-      let i = cur, n = 0; while (i < units.length && n < 14 && clips.has(i)) { i = after(i); n++; }
-      if (i >= units.length || n >= 14) break;
-      const r = await (await boot())('speak', [speakable(units[i].t, set.cites), units[i].gap]);
+      const e = epoch; await voice(); if (!set.got?.includes(set.voice)) { set.got = [...(set.got || []), set.voice]; saveSet(); } if (e !== epoch) continue;
+      let i = cur, n = 0; while (i < units.length && n < ahead() && clips.has(i)) { i = after(i); n++; }
+      if (i >= units.length || n >= ahead()) break;
+      const began = performance.now(), r = await (await boot())('speak', [speakable(units[i].t, set.cites), units[i].gap]);
+      if (r.dur > 1) pace = pace ? pace * 0.7 + (performance.now() - began) / 1000 / r.dur * 0.3 : (performance.now() - began) / 1000 / r.dur;
       if (e !== epoch) continue;
       clips.set(i, { url: URL.createObjectURL(new Blob([r.buf], { type: 'audio/wav' })), dur: r.dur, env: loudness(r.buf, r.dur) });
-      if (playing && sounding !== cur) sound();
+      if (playing && sounding !== cur && ready()) sound();
       for (const [k, c] of clips) if (k < cur - 4 || k > cur + 200) { URL.revokeObjectURL(c.url); clips.delete(k); }
     }
-  } catch (err) { console.error(err); pause(); note('The voice could not start: ' + err.message + ' Check your connection and press play again.'); }
+  } catch (err) { console.error(err); if (!playing) return making = false; pause(); note('The voice could not start: ' + err.message + ' Check your connection and press play again.'); }
   making = false;
 }
+// Once a voice is on the device, the next few sentences are prepared before play is pressed.
+let warmT; const warm = () => { clearTimeout(warmT); if (set.got?.includes(set.voice)) warmT = setTimeout(() => location.hash === '#reading' && make(), 600); };
+// After running dry, wait for a few sentences instead of stopping after every one.
+function ready() { let i = cur, n = 0; while (n < need && i < units.length && clips.has(i)) { i = after(i); n++; } return n >= need || i >= units.length; }
 function sound() {
   const c = clips.get(cur);
-  if (!c) { sounding = -1; say('Getting ready'); return make(); }
+  if (!c || !ready()) { sounding = -1; say('Getting ready'); return make(); }
   sounding = cur; say(''); audio.src = c.url; audio.defaultPlaybackRate = audio.playbackRate = set.rate;
   audio.play().catch(e => { if (e.name === 'NotAllowedError') pause(); });
   make();
@@ -161,7 +170,12 @@ function sound() {
 audio.onended = () => {
   if (!playing || sounding < 0) return;
   const n = after(cur); if (n >= units.length) { pause(); go(0, true); sounding = -1; return say('Finished'); }
-  go(n); sound();
+  go(n);
+  if (!clips.has(n)) {
+    need = Math.min(8, need + 2);
+    if (pace * set.rate > 1 && !told && !['alan', 'northern'].includes(set.voice)) { told = true; note(`This device needs a moment to prepare this voice at ${set.rate}×, so there may be pauses. A slower speed, or Alan in the settings, avoids them.`); }
+  }
+  sound();
 };
 function icon() {
   document.querySelectorAll('.pi').forEach(p => p.setAttribute('d', playing ? 'M6 4h4v16H6zM14 4h4v16h-4z' : 'M7 4l13 8-13 8z')); for (const b of ['play', 'cplay']) $(b).setAttribute('aria-label', playing ? 'Pause' : 'Play'); if (playing) requestAnimationFrame(sing);
@@ -177,7 +191,7 @@ function play() {
 function pause() { playing = false; audio.pause(); icon(); say(''); lock?.release?.().catch?.(() => { }); lock = null; }
 function jump(i) {
   if (i < 0 || i >= units.length) i = Math.max(0, Math.min(i, units.length - 1));
-  audio.pause(); sounding = -1; go(i, true); if (playing) sound();
+  audio.pause(); sounding = -1; need = 1; go(i, true); if (playing) sound(); else warm();
 }
 const step = d => { let i = cur + d; while (skip(i) && !skip(cur)) i += d; if (i >= 0 && i < units.length) jump(i); };
 function para(d) {
@@ -252,7 +266,7 @@ async function shelf() {
 function draw() {
   const r = location.hash === '#reading';
   $('read').hidden = !r; $('home').hidden = r;
-  if (r) { userScrolled = 0; go(cur, true); } else { savePos(); shelf(); card(); }
+  if (r) { userScrolled = 0; go(cur, true); warm(); } else { savePos(); shelf(); card(); }
 }
 function view(v) { if (v === 'reading' && location.hash !== '#reading') location.hash = 'reading'; draw(); }
 addEventListener('hashchange', draw);
@@ -262,7 +276,6 @@ function card() {
   $('cbar').style.width = units.length > 1 ? cur / (units.length - 1) * 100 + '%' : 0;
 }
 $('ctitle').onclick = () => view('reading'); $('cplay').onclick = () => playing ? pause() : play();
-const hr = new Date().getHours(); $('greet').textContent = hr < 5 ? 'Still up?' : hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening';
 $('openset').onclick = () => $('dset').showModal();
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('dialog').close());
 document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => e.target === d && d.close()));
@@ -275,8 +288,10 @@ $('seek').oninput = e => { $('bars').style.setProperty('--f', e.target.value / (
 $('speed').oninput = e => rate(+e.target.value); $('slower').onclick = () => rate(set.rate - 0.1); $('faster').onclick = () => rate(set.rate + 0.1);
 $('text').onclick = e => { const s = e.target.closest('span[data-i]'); if (s && !String(getSelection())) { jump(+s.dataset.i); play(); } };
 $('v-' + set.voice).checked = true; $('cites').checked = set.cites; $('refs').checked = set.refs;
-document.querySelectorAll('[name=voice]').forEach(r => r.onchange = () => { set.voice = r.value; saveSet(); audio.pause(); clearAudio(); if (playing) sound(); });
+document.querySelectorAll('[name=voice]').forEach(r => r.onchange = () => { set.voice = r.value; saveSet(); audio.pause(); clearAudio(); pace = 0; told = false; if (playing) sound(); });
 $('cites').onchange = e => { set.cites = e.target.checked; saveSet(); audio.pause(); clearAudio(); refs(); if (playing) sound(); };
+const sky = on => useWeather(on, ok => { $('wx').checked = weatherOn(); if (!ok) $('wxmsg').textContent = 'Your location was not available. Allow location for this app in your browser settings, then try again.'; if (!ok && !$('dset').open) note($('wxmsg').textContent); });
+$('wx').checked = weatherOn(); $('wx').onchange = e => sky(e.target.checked); $('askweather').onclick = () => sky(true);
 $('refs').onchange = e => { set.refs = e.target.checked; saveSet(); refs(); };
 addEventListener('keydown', e => {
   if (e.target.matches('input,textarea,button') || document.querySelector('dialog[open]')) return;

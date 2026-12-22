@@ -207,7 +207,8 @@ function rate(r) {
 // ---- opening things ----
 async function add(d) {
   if (!d.blocks.length) throw new Error('No readable text was found.');
-  d = { ...d, id: 'd' + Date.now(), pos: 0, added: Date.now(), title: d.title || 'Untitled' };
+  const pos = d.blocks.slice(0, d.start || 0).reduce((n, b) => n + sentences(b.text).length, 0); // books open at chapter one
+  d = { ...d, id: 'd' + Date.now(), pos, added: Date.now(), title: d.title || 'Untitled' };
   await store('put', d); show(d); view('reading');
 }
 async function openFile(f) {
